@@ -1,0 +1,45 @@
+rules:
+  - id: python-sqli-formatted-query
+    pattern-either:
+      - pattern: $DB.execute(f"...")
+      - pattern: $DB.execute("..." % ...)
+      - pattern: $DB.execute("...".format(...))
+      - pattern: $DB.execute($QUERY + ...)
+    message: "Detected potential SQL injection via string formatting or concatenation. Use parameterized queries."
+    languages: [python]
+    severity: ERROR
+
+  - id: python-unsafe-exec-eval
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+    message: "Dynamic code evaluation with eval/exec is dangerous and should be avoided."
+    languages: [python]
+    severity: ERROR
+
+  - id: python-shell-true-subprocess
+    pattern-either:
+      - pattern: subprocess.run(..., shell=True, ...)
+      - pattern: subprocess.Popen(..., shell=True, ...)
+      - pattern: subprocess.call(..., shell=True, ...)
+      - pattern: subprocess.check_output(..., shell=True, ...)
+      - pattern: os.system(...)
+    message: "Detected subprocess execution with shell=True or os.system. This risks command injection."
+    languages: [python]
+    severity: WARNING
+
+  - id: python-hardcoded-secret-assignment
+    pattern-either:
+      - pattern: $KEY = "=~/(?i)(api[_-]?key|secret|password|private[_-]?key)\s*=\s*['\"][A-Za-z0-9_\-]{16,}['\"]/"
+    message: "Possible hardcoded secret or credential detected in source code."
+    languages: [python]
+    severity: WARNING
+
+  - id: python-insecure-deserialization-pickle
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+      - pattern: _pickle.loads(...)
+    message: "Avoid untrusted deserialization with pickle. Use safe serialization formats like JSON."
+    languages: [python]
+    severity: ERROR
