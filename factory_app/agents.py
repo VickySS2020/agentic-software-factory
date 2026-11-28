@@ -16,10 +16,15 @@ from .tools import (
     get_coder_diff,
     list_repo_files,
     read_repo_file,
+    run_dependency_audit,
     run_limited_command,
+    run_secret_scan,
+    run_semgrep_scan,
     write_code_file,
     write_coder_report,
+    write_review_report,
     write_run_evidence,
+    write_security_report,
     write_test_analysis_report,
     write_test_file,
 )
@@ -33,6 +38,19 @@ TEST_ANALYST_TOOLS = [
     write_test_file,
     run_limited_command,
     write_test_analysis_report,
+]
+REVIEWER_TOOLS = [
+    *READ_TOOLS,
+    get_coder_diff,
+    write_review_report,
+]
+SECURITY_TOOLS = [
+    *READ_TOOLS,
+    get_coder_diff,
+    run_semgrep_scan,
+    run_dependency_audit,
+    run_secret_scan,
+    write_security_report,
 ]
 
 intake_agent = LlmAgent(
@@ -94,7 +112,7 @@ reviewer_agent = LlmAgent(
     model=GEMINI_MODEL,
     description="Independent read-only software reviewer.",
     instruction=REVIEWER_INSTRUCTION,
-    tools=READ_TOOLS,
+    tools=REVIEWER_TOOLS,
     output_key="review_report",
 )
 
@@ -103,7 +121,7 @@ security_agent = LlmAgent(
     model=GEMINI_MODEL,
     description="Independent read-only security reviewer.",
     instruction=SECURITY_INSTRUCTION,
-    tools=READ_TOOLS,
+    tools=SECURITY_TOOLS,
     output_key="security_report",
 )
 
