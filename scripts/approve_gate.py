@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VALID_GATES = {"requirements", "plan", "review", "release"}
-VALID_DECISIONS = {"APPROVED", "MODIFIED", "REJECTED", "DEFERRED"}
+VALID_DECISIONS = {"APPROVED", "MODIFIED", "REJECTED", "DEFERRED", "DONE"}
 
 
 def main() -> None:
@@ -38,12 +38,20 @@ def main() -> None:
             raise SystemExit(f"Cannot approve plan: {plan_path.name} has not been generated yet.")
 
     state = json.loads(state_path.read_text(encoding="utf-8"))
-    state["human_gates"][gate] = decision
+    gate_decision = "DONE" if (gate == "review" and decision in {"DONE", "APPROVED"}) else decision
+    state["human_gates"][gate] = gate_decision
 
     if gate == "plan":
         state["status"] = f"PLAN_{decision}"
     elif gate == "requirements":
         state["status"] = f"REQUIREMENTS_{decision}"
+    elif gate == "review":
+        if decision in {"DONE", "APPROVED"}:
+            state["status"] = "REVIEWED_BY_HUMAN"
+        else:
+            state["status"] = f"REVIEW_{decision}"
+    elif gate == "release":
+        state["status"] = f"RELEASE_{decision}"
 
     state["updated_at"] = datetime.now(timezone.utc).isoformat()
     state_path.write_text(json.dumps(state, indent=2), encoding="utf-8")
@@ -61,6 +69,9 @@ def main() -> None:
     if gate == "plan":
         plan_evidence = run / "03-human-plan-decision.json"
         plan_evidence.write_text(json.dumps(evidence, indent=2), encoding="utf-8")
+    elif gate == "review":
+        review_evidence = run / "09-human-review-decision.json"
+        review_evidence.write_text(json.dumps(evidence, indent=2), encoding="utf-8")
     print(f"Recorded {gate}: {decision} -> {path.relative_to(ROOT)}")
 
 

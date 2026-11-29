@@ -5,9 +5,11 @@ from google.adk.agents.llm_agent import LlmAgent
 from .prompts import (
     CODER_FIX_INSTRUCTION,
     CODER_INSTRUCTION,
+    CODER_REVIEW_FIX_INSTRUCTION,
     EVIDENCE_INSTRUCTION,
     INTAKE_INSTRUCTION,
     PLANNER_INSTRUCTION,
+    REREVIEW_INSTRUCTION,
     REVIEWER_INSTRUCTION,
     SECURITY_INSTRUCTION,
     TEST_ANALYST_INSTRUCTION,
@@ -22,6 +24,8 @@ from .tools import (
     run_semgrep_scan,
     write_code_file,
     write_coder_report,
+    write_fix_report,
+    write_rereview_report,
     write_review_report,
     write_run_evidence,
     write_security_report,
@@ -123,6 +127,41 @@ security_agent = LlmAgent(
     instruction=SECURITY_INSTRUCTION,
     tools=SECURITY_TOOLS,
     output_key="security_report",
+)
+
+CODER_REVIEW_FIX_TOOLS = [
+    *READ_TOOLS,
+    get_coder_diff,
+    write_code_file,
+    write_test_file,
+    run_limited_command,
+    write_fix_report,
+]
+REREVIEW_TOOLS = [
+    *READ_TOOLS,
+    get_coder_diff,
+    run_semgrep_scan,
+    run_dependency_audit,
+    run_secret_scan,
+    write_rereview_report,
+]
+
+coder_review_fix_agent = LlmAgent(
+    name="CoderReviewFixAgent",
+    model=GEMINI_MODEL,
+    description="Remediates human-approved review findings while ignoring rejected findings.",
+    instruction=CODER_REVIEW_FIX_INSTRUCTION,
+    tools=CODER_REVIEW_FIX_TOOLS,
+    output_key="fix_report",
+)
+
+rereview_agent = LlmAgent(
+    name="ReReviewAgent",
+    model=GEMINI_MODEL,
+    description="Independent re-reviewer verifying fixes and ensuring no regressions.",
+    instruction=REREVIEW_INSTRUCTION,
+    tools=REREVIEW_TOOLS,
+    output_key="rereview_report",
 )
 
 evidence_agent = LlmAgent(
