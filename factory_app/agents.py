@@ -24,13 +24,15 @@ from .tools import (
     run_semgrep_scan,
     write_code_file,
     write_coder_report,
+    write_evidence_summary,
+    write_factory_run,
     write_fix_report,
     write_rereview_report,
     write_review_report,
-    write_run_evidence,
     write_security_report,
     write_test_analysis_report,
     write_test_file,
+    write_traceability,
 )
 
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.1-flash-lite")
@@ -164,11 +166,18 @@ rereview_agent = LlmAgent(
     output_key="rereview_report",
 )
 
+EVIDENCE_TOOLS = [
+    *READ_TOOLS,
+    write_evidence_summary,
+    write_traceability,
+    write_factory_run,
+]
+
 evidence_agent = LlmAgent(
     name="EvidenceAgent",
     model=GEMINI_MODEL,
-    description="Consolidates evidence without making the final release decision.",
+    description="Consolidates pipeline evidence into summary, traceability, and run JSON.",
     instruction=EVIDENCE_INSTRUCTION,
-    tools=[*READ_TOOLS, write_run_evidence],
+    tools=EVIDENCE_TOOLS,
     output_key="evidence_summary",
 )

@@ -477,3 +477,45 @@ def run_secret_scan(target_paths: list[str] | None = None) -> dict:
         "findings_count": len(findings),
         "findings": findings,
     }
+
+
+# ---------------------------------------------------------------------------
+# Evidence consolidation tools
+# ---------------------------------------------------------------------------
+
+
+def write_evidence_summary(change_id: str, content: str) -> dict:
+    """Save evidence-summary.md in the run evidence folder.
+
+    This is the human-readable consolidated evidence summary produced by the
+    Evidence Agent at the end of the pipeline. It must only report facts
+    drawn from actual evidence files; never fabricated content.
+    """
+    res = write_run_evidence(change_id, "evidence-summary.md", content)
+    return res
+
+
+def write_traceability(change_id: str, content: str) -> dict:
+    """Save traceability.md in the run evidence folder.
+
+    The traceability table maps each Requirement / AC to: Change Task, Code,
+    Test, Review/Security evidence, and Human decision. Only rows supported by
+    actual evidence may appear.
+    """
+    res = write_run_evidence(change_id, "traceability.md", content)
+    return res
+
+
+def write_factory_run(change_id: str, content: str) -> dict:
+    """Save factory-run.json in the run evidence folder.
+
+    Machine-readable audit record of the full pipeline run. Content must be
+    valid JSON. Only actual evidence values may be included.
+    """
+    if not change_id.startswith("CR-"):
+        return {"ok": False, "error": "change_id must start with CR-"}
+    folder = REPO_ROOT / "runs" / change_id
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / "factory-run.json"
+    path.write_text(content, encoding="utf-8")
+    return {"ok": True, "path": str(path.relative_to(REPO_ROOT))}
