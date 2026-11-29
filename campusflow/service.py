@@ -3,6 +3,7 @@ from .errors import EventNotFoundError, InvalidEventError, RegistrationNotFoundE
 from .repository import SQLiteCampusFlowRepository
 
 
+
 class CampusFlowService:
     def __init__(self, repository: SQLiteCampusFlowRepository) -> None:
         self.repository = repository

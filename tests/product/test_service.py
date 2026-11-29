@@ -6,6 +6,7 @@ from campusflow.repository import SQLiteCampusFlowRepository
 from campusflow.service import CampusFlowService
 
 
+
 @pytest.fixture
 def service():
     return CampusFlowService(SQLiteCampusFlowRepository())

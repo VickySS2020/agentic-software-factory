@@ -6,6 +6,7 @@ from pathlib import Path
 from .domain import Event, Registration, RegistrationStatus
 
 
+
 class SQLiteCampusFlowRepository:
     def __init__(self, db_path: str | Path = ":memory:") -> None:
         self.connection = sqlite3.connect(str(db_path))

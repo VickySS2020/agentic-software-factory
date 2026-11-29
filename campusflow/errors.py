@@ -2,6 +2,7 @@ class CampusFlowError(Exception):
     """Base product error."""
 
 
+
 class InvalidEventError(CampusFlowError):
     pass
 
