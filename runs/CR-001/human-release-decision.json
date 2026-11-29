@@ -1,0 +1,8 @@
+{
+  "change_id": "CR-001",
+  "gate": "release",
+  "decision": "APPROVED",
+  "reason": "Consolidated evidence verified; all CR-001 acceptance criteria met; ready for human merge",
+  "recorded_at": "2026-11-29T19:05:52.919455+00:00",
+  "recorded_by": "student/human-gatekeeper"
+}
