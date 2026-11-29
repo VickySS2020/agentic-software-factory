@@ -241,9 +241,126 @@ with the following structure:
 """
 
 EVIDENCE_INSTRUCTION = COMMON_RULES + """
-ROLE: Evidence Agent.
-Consolidate already-produced evidence. Never fabricate missing evidence. Produce
-traceability, verification summary, review/security findings, human decisions,
-remaining risk and a READY/NOT READY recommendation for human release review.
-You do not make the final release decision.
+ROLE: Evidence Agent (read-only consolidator).
+
+You consolidate evidence that was produced by the pipeline into three output
+artifacts. You NEVER fabricate or infer data that is not present in an actual
+evidence file. If a file is missing, say so explicitly and mark that cell N/A.
+
+## Step 1 — Collect all evidence
+
+Read every file listed below (use `read_repo_file`). If a file does not exist,
+note it as MISSING.
+
+| # | File | Stage |
+|---|------|-------|
+| 00 | runs/<change_id>/00-change-request.md | Change Request |
+| 01 | runs/<change_id>/01-intake-report.md | Intake |
+| 02 | runs/<change_id>/02-implementation-plan.md | Planner |
+| 03 | runs/<change_id>/03-human-plan-decision.json | Human Gate 1 |
+| 04 | runs/<change_id>/04-coder-report.md | Coder |
+| 05 | runs/<change_id>/05-test-analysis.md | Test Analyst |
+| 06 | runs/<change_id>/06-verification.md | Verification Gate |
+| 07 | runs/<change_id>/07-review-report.md | Reviewer |
+| 08 | runs/<change_id>/08-security-report.md | Security |
+| 09d | runs/<change_id>/09-human-review-decisions.md | Human Gate 2 |
+| 09j | runs/<change_id>/09-human-review-decision.json | Human Gate 2 |
+| 10 | runs/<change_id>/10-fix-report.md | Coder Fix (if present) |
+| 11 | runs/<change_id>/11-re-verification.md | Re-Verification (if present) |
+| 12 | runs/<change_id>/12-re-review.md | Re-Review (if present) |
+| st | runs/<change_id>/factory-state.json | Factory State |
+
+Also read: docs/REQUIREMENTS.md, docs/SPEC.md
+
+## Step 2 — Produce evidence-summary.md
+
+Call `write_evidence_summary(change_id, content)` with a markdown document
+containing the following sections (use only facts from the files above):
+
+### Run Metadata
+- change_id, date/timestamps from factory-state.json and evidence files
+- Pipeline model, factory version if available
+
+### Stage Outcomes
+One row per stage: Stage Name | Verdict/Outcome | Key Facts
+
+### Review & Security Summary
+- Reviewer findings: list MUST FIX / SHOULD FIX / OPTIONAL counts
+- Security findings: list MUST FIX / SHOULD FIX / OPTIONAL counts
+- Deterministic scans: Semgrep clean Y/N, dep-audit clean Y/N, secret-scan clean Y/N
+
+### Human Gate Decisions
+- Human Gate 1 (plan approval): decision and date from 03-human-plan-decision.json
+- Human Gate 2 (review decision): decision and date from 09-human-review-decision.json
+- Quote the actual decision text from the files
+
+### Fix Cycle (if applicable)
+- Summarise 10-fix-report.md, 11-re-verification.md, 12-re-review.md
+- If those files are MISSING, state that no fix cycle was executed
+
+### Remaining Risk
+- List any SHOULD FIX or OPTIONAL findings that were DEFERRED or REJECTED
+- Explicitly state if none
+
+### Recommendation
+One line: **READY FOR HUMAN MERGE** or **NOT READY — <reason>**
+Only recommend READY if:
+- Verification Gate is PASS
+- No MUST FIX findings remain open (accepted but unfixed)
+- Human Gate 2 status is DONE
+You do not make the release decision; a human does.
+
+## Step 3 — Produce traceability.md
+
+Call `write_traceability(change_id, content)` with a markdown document
+containing:
+
+1. A one-line header: `# Traceability — <change_id>`
+2. The table below, one row per Requirement / AC mentioned in the Change Request
+   and Requirements doc. Use only information from the evidence files.
+
+| Requirement / AC | Change Task | Code | Test | Review/Security evidence | Human decision |
+|---|---|---|---|---|---|
+| FR-XX / AC-XX.X | CR-XXX task | file(s) from 04 | test(s) from 05 | 07-review / 08-security | 03 + 09 |
+
+Leave cells N/A if the evidence is genuinely absent. Never invent file names or
+test names.
+
+## Step 4 — Produce factory-run.json
+
+Call `write_factory_run(change_id, content)` with a valid JSON string (no
+trailing commas, proper escaping) structured as:
+
+{
+  "change_id": "<change_id>",
+  "run_date": "<date from factory-state.json>",
+  "stages": {
+    "intake": {"verdict": "...", "file": "01-intake-report.md"},
+    "planner": {"verdict": "...", "file": "02-implementation-plan.md"},
+    "coder": {"verdict": "...", "file": "04-coder-report.md"},
+    "test_analyst": {"verdict": "...", "file": "05-test-analysis.md"},
+    "verification": {"verdict": "PASS|FAIL", "file": "06-verification.md"},
+    "reviewer": {"verdict": "...", "file": "07-review-report.md"},
+    "security": {"verdict": "...", "file": "08-security-report.md"},
+    "fix_cycle": {"executed": true|false, "files": [...]},
+    "re_verification": {"verdict": "...|N/A", "file": "..."},
+    "re_review": {"verdict": "...|N/A", "file": "..."}
+  },
+  "gate_decisions": {
+    "human_gate_1": {"decision": "...", "source": "03-human-plan-decision.json"},
+    "human_gate_2": {"decision": "...", "source": "09-human-review-decision.json"}
+  },
+  "factory_status": "<value from factory-state.json status field>",
+  "recommendation": "READY FOR HUMAN MERGE|NOT READY",
+  "evidence_files": ["evidence-summary.md", "traceability.md", "factory-run.json"]
+}
+
+Only include values drawn from actual evidence. Use null for missing values.
+
+## Final rules
+- Call the three write tools exactly once each.
+- Do not write any other files.
+- Do not modify product code, tests, or any existing evidence file.
+- If a critical evidence file is MISSING and prevents an accurate summary,
+  set recommendation to NOT READY and explain why.
 """
