@@ -258,6 +258,30 @@ def write_security_report(change_id: str, content: str) -> dict:
     return res
 
 
+def write_fix_report(change_id: str, content: str) -> dict:
+    """Save 10-fix-report.md (and fix-report.md) in the run evidence folder."""
+    res = write_run_evidence(change_id, "10-fix-report.md", content)
+    if res.get("ok"):
+        write_run_evidence(change_id, "fix-report.md", content)
+    return res
+
+
+def write_reverification_report(change_id: str, content: str) -> dict:
+    """Save 11-re-verification.md (and re-verification.md) in the run evidence folder."""
+    res = write_run_evidence(change_id, "11-re-verification.md", content)
+    if res.get("ok"):
+        write_run_evidence(change_id, "re-verification.md", content)
+    return res
+
+
+def write_rereview_report(change_id: str, content: str) -> dict:
+    """Save 12-re-review.md (and re-review.md) in the run evidence folder."""
+    res = write_run_evidence(change_id, "12-re-review.md", content)
+    if res.get("ok"):
+        write_run_evidence(change_id, "re-review.md", content)
+    return res
+
+
 def run_semgrep_scan(target_paths: list[str] | None = None) -> dict:
     """Run local deterministic semgrep scan on allowlisted paths.
 
