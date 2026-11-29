@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from enum import Enum, auto
 
 
+
 class RegistrationStatus(Enum):
     ACTIVE = auto()
     WAITLISTED = auto()
