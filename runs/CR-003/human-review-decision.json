@@ -1,0 +1,8 @@
+{
+  "change_id": "CR-003",
+  "gate": "review",
+  "decision": "DONE",
+  "reason": "No findings found",
+  "recorded_at": "2026-11-30T21:05:56.211777+00:00",
+  "recorded_by": "student/human-gatekeeper"
+}
