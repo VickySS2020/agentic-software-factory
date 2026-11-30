@@ -14,6 +14,10 @@ class CapacityReachedError(CampusFlowError):
     pass
 
 
+class AlreadyRegisteredError(CampusFlowError):
+    pass
+
+
 class RegistrationNotFoundError(CampusFlowError):
     pass
 

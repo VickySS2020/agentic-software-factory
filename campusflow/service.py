@@ -1,5 +1,6 @@
 from .domain import RegistrationStatus
 from .errors import (
+    AlreadyRegisteredError,
     EventNotFoundError,
     InvalidEventError,
     RegistrationNotFoundError,
@@ -45,6 +46,11 @@ class CampusFlowService:
         event = self.repository.get_event(event_id)
         if event is None:
             raise EventNotFoundError(f"event {event_id} not found")
+
+        if self.repository.has_registration(event_id, user_id):
+            raise AlreadyRegisteredError(
+                f"user {user_id!r} is already registered for event {event_id}"
+            )
 
         active_count = self.repository.count_registrations(
             event_id, status=RegistrationStatus.ACTIVE
