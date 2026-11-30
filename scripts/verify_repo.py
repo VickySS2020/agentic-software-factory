@@ -5,9 +5,23 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _get_python() -> str:
+    candidates = [
+        ROOT / ".venv" / "Scripts" / "python.exe",
+        ROOT / ".venv" / "bin" / "python",
+    ]
+    for cand in candidates:
+        if cand.exists():
+            return str(cand)
+    return sys.executable
+
+
+PYTHON = _get_python()
 COMMANDS = [
-    [sys.executable, "-m", "pytest", "-q"],
-    [sys.executable, "-m", "ruff", "check", "campusflow", "tests", "factory_app", "scripts"],
+    [PYTHON, "-m", "pytest", "-q"],
+    [PYTHON, "-m", "ruff", "check", "campusflow", "tests", "factory_app", "scripts"],
 ]
 
 

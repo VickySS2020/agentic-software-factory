@@ -19,9 +19,21 @@ from scripts.run_coder import run_coder_fix  # noqa: E402
 RUNS = ROOT / "runs"
 MAX_FIX_ITERATIONS = 5
 
+def _get_python() -> str:
+    candidates = [
+        ROOT / ".venv" / "Scripts" / "python.exe",
+        ROOT / ".venv" / "bin" / "python",
+    ]
+    for cand in candidates:
+        if cand.exists():
+            return str(cand)
+    return sys.executable
+
+
+PYTHON = _get_python()
 VERIFICATION_COMMANDS = [
-    [sys.executable, "-m", "pytest", "-q"],
-    [sys.executable, "-m", "ruff", "check", "campusflow", "tests", "factory_app", "scripts"],
+    [PYTHON, "-m", "pytest", "-q"],
+    [PYTHON, "-m", "ruff", "check", "campusflow", "tests", "factory_app", "scripts"],
 ]
 
 
@@ -42,17 +54,21 @@ def execute_deterministic_checks() -> tuple[bool, list[dict]]:
             command,
             cwd=ROOT,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             capture_output=True,
             timeout=120,
             check=False,
         )
+        stdout = completed.stdout or ""
+        stderr = completed.stderr or ""
         passed = completed.returncode == 0
         all_ok = all_ok and passed
         results.append({
             "command": " ".join(command),
             "returncode": completed.returncode,
-            "stdout": completed.stdout[-4000:],
-            "stderr": completed.stderr[-2000:],
+            "stdout": stdout[-4000:],
+            "stderr": stderr[-2000:],
             "passed": passed,
         })
     return all_ok, results

@@ -64,21 +64,30 @@ def read_repo_file(relative_path: str) -> dict:
 def run_baseline_verification() -> dict:
     """Run an allowlisted deterministic baseline. No arbitrary shell input."""
     commands = [
-        ["python", "-m", "pytest", "-q"],
-        ["python", "-m", "ruff", "check", "campusflow", "tests", "factory_app", "scripts"],
+        [sys.executable, "-m", "pytest", "-q"],
+        [sys.executable, "-m", "ruff", "check", "campusflow", "tests", "factory_app", "scripts"],
     ]
     results = []
     all_ok = True
     for command in commands:
         completed = subprocess.run(
-            command, cwd=REPO_ROOT, text=True, capture_output=True, timeout=120, check=False
+            command,
+            cwd=REPO_ROOT,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            capture_output=True,
+            timeout=120,
+            check=False,
         )
+        stdout = completed.stdout or ""
+        stderr = completed.stderr or ""
         all_ok = all_ok and completed.returncode == 0
         results.append({
             "command": " ".join(command),
             "returncode": completed.returncode,
-            "stdout": completed.stdout[-6000:],
-            "stderr": completed.stderr[-3000:],
+            "stdout": stdout[-6000:],
+            "stderr": stderr[-3000:],
         })
     return {"ok": all_ok, "results": results}
 
@@ -145,15 +154,19 @@ def run_limited_command(command: str) -> dict:
         cmd_to_run,
         cwd=REPO_ROOT,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         capture_output=True,
         timeout=120,
         check=False,
     )
+    stdout = completed.stdout or ""
+    stderr = completed.stderr or ""
     return {
         "ok": completed.returncode == 0,
         "returncode": completed.returncode,
-        "stdout": completed.stdout[-6000:],
-        "stderr": completed.stderr[-3000:],
+        "stdout": stdout[-6000:],
+        "stderr": stderr[-3000:],
     }
 
 
@@ -192,10 +205,12 @@ def get_coder_diff(change_id: str = "") -> dict:
             ["git", "diff", f"main...{target_branch}"],
             cwd=REPO_ROOT,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             capture_output=True,
             check=False,
         )
-        if res.returncode == 0 and res.stdout.strip():
+        if res.returncode == 0 and res.stdout and res.stdout.strip():
             diff_output = res.stdout
 
     if not diff_output:
@@ -203,10 +218,12 @@ def get_coder_diff(change_id: str = "") -> dict:
             ["git", "diff", "HEAD~1"],
             cwd=REPO_ROOT,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             capture_output=True,
             check=False,
         )
-        if res.returncode == 0 and res.stdout.strip():
+        if res.returncode == 0 and res.stdout and res.stdout.strip():
             diff_output = res.stdout
 
     if not diff_output:
@@ -214,10 +231,12 @@ def get_coder_diff(change_id: str = "") -> dict:
             ["git", "diff"],
             cwd=REPO_ROOT,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             capture_output=True,
             check=False,
         )
-        if res.returncode == 0:
+        if res.returncode == 0 and res.stdout:
             diff_output = res.stdout
 
     if len(diff_output) > 40_000:
@@ -317,18 +336,23 @@ def run_semgrep_scan(target_paths: list[str] | None = None) -> dict:
         cmd,
         cwd=REPO_ROOT,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         capture_output=True,
         timeout=120,
         check=False,
     )
 
-    clean = completed.returncode == 0 and "0 findings" in completed.stdout
+    stdout = completed.stdout or ""
+    stderr = completed.stderr or ""
+    combined = stdout + stderr
+    clean = completed.returncode == 0 and "0 findings" in combined
     return {
         "ok": completed.returncode == 0,
         "clean": clean,
         "returncode": completed.returncode,
-        "stdout": completed.stdout[-6000:],
-        "stderr": completed.stderr[-2000:],
+        "stdout": stdout[-6000:],
+        "stderr": stderr[-2000:],
     }
 
 
@@ -356,14 +380,18 @@ def run_dependency_audit(project_path: str = ".") -> dict:
             cmd,
             cwd=REPO_ROOT,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             capture_output=True,
             timeout=120,
             check=False,
         )
         exit_code = completed.returncode
-        audit_output = completed.stdout.strip()
-        if not audit_output and completed.stderr.strip():
-            audit_output = completed.stderr.strip()
+        stdout = completed.stdout or ""
+        stderr = completed.stderr or ""
+        audit_output = stdout.strip()
+        if not audit_output and stderr.strip():
+            audit_output = stderr.strip()
 
         # Handle offline sandbox mode gracefully
         offline_indicators = [
@@ -438,10 +466,12 @@ def run_secret_scan(target_paths: list[str] | None = None) -> dict:
         ["git", "ls-files"],
         cwd=REPO_ROOT,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         capture_output=True,
         check=False,
     )
-    if git_ls.returncode == 0:
+    if git_ls.returncode == 0 and git_ls.stdout:
         tracked_files = git_ls.stdout.splitlines()
         for f in tracked_files:
             if f.endswith(".env") or f == ".env":

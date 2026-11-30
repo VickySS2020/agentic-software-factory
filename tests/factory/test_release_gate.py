@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import json
 import shutil
@@ -144,7 +144,10 @@ def test_approve_gate_release_blocked_when_not_consolidated():
         ]
         res = subprocess.run(cmd, capture_output=True, text=True)
         assert res.returncode != 0
-        assert "expected 'EVIDENCE_CONSOLIDATED'" in res.stderr or "expected 'EVIDENCE_CONSOLIDATED'" in res.stdout
+        assert (
+            "expected 'EVIDENCE_CONSOLIDATED'" in res.stderr
+            or "expected 'EVIDENCE_CONSOLIDATED'" in res.stdout
+        )
     finally:
         if run_dir.exists():
             shutil.rmtree(run_dir)

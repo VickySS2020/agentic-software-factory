@@ -69,9 +69,13 @@ def main() -> None:
             state["human_gates"]["release"] = "DENIED"
             state["status"] = "NOT READY FOR HUMAN MERGE"
         else:
-            raise SystemExit(f"Invalid decision for release gate: {decision}. Use APPROVED or DENIED.")
+            raise SystemExit(
+                f"Invalid decision for release gate: {decision}. Use APPROVED or DENIED."
+            )
     else:
-        gate_decision = "DONE" if (gate == "review" and decision in {"DONE", "APPROVED"}) else decision
+        gate_decision = (
+            "DONE" if (gate == "review" and decision in {"DONE", "APPROVED"}) else decision
+        )
         state["human_gates"][gate] = gate_decision
 
         if gate == "plan":
