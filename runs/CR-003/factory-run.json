@@ -1,0 +1,23 @@
+{
+  "change_id": "CR-003",
+  "run_date": "2026-11-30T20:38:00.447674+00:00",
+  "stages": {
+    "intake": {"verdict": "PROCEED", "file": "01-intake-report.md"},
+    "planner": {"verdict": "APPROVED", "file": "02-implementation-plan.md"},
+    "coder": {"verdict": "PASSED", "file": "04-coder-report.md"},
+    "test_analyst": {"verdict": "PASSED", "file": "05-test-analysis.md"},
+    "verification": {"verdict": "PASS", "file": "06-verification.md"},
+    "reviewer": {"verdict": "APPROVED", "file": "07-review-report.md"},
+    "security": {"verdict": "APPROVED", "file": "08-security-report.md"},
+    "fix_cycle": {"executed": false, "files": []},
+    "re_verification": {"verdict": "N/A", "file": null},
+    "re_review": {"verdict": "N/A", "file": null}
+  },
+  "gate_decisions": {
+    "human_gate_1": {"decision": "APPROVED", "source": "03-human-plan-decision.json"},
+    "human_gate_2": {"decision": "DONE", "source": "09-human-review-decision.json"}
+  },
+  "factory_status": "EVIDENCE_IN_PROGRESS",
+  "recommendation": "READY FOR HUMAN MERGE",
+  "evidence_files": ["evidence-summary.md", "traceability.md", "factory-run.json"]
+}
