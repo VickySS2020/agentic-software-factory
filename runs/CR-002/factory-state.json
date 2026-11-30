@@ -1,16 +1,16 @@
 {
   "change_id": "CR-002",
   "created_at": "2026-11-30T18:07:22.827083+00:00",
-  "status": "PLAN_APPROVED",
+  "status": "READY FOR HUMAN MERGE",
   "human_gates": {
     "requirements": "ACCEPTED",
     "plan": "APPROVED",
-    "review": "PENDING",
-    "release": "PENDING"
+    "review": "DONE",
+    "release": "APPROVED"
   },
-  "verification": "NOT_RUN",
-  "review": "NOT_RUN",
-  "security": "NOT_RUN",
-  "iterations": 0,
-  "updated_at": "2026-11-30T18:23:10.482025+00:00"
+  "verification": "PASS",
+  "review": "COMPLETED",
+  "security": "COMPLETED",
+  "iterations": 6,
+  "updated_at": "2026-11-30T19:25:34.972643+00:00"
 }

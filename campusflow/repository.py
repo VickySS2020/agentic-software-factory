@@ -6,7 +6,6 @@ from pathlib import Path
 from .domain import Event, Registration, RegistrationStatus
 
 
-
 class SQLiteCampusFlowRepository:
     def __init__(self, db_path: str | Path = ":memory:") -> None:
         self.connection = sqlite3.connect(str(db_path))
@@ -40,6 +39,14 @@ class SQLiteCampusFlowRepository:
         )
         self.connection.commit()
         return Event(int(cursor.lastrowid), title, capacity, owner_id)
+
+    def update_event(self, event_id: int, title: str, capacity: int) -> Event:
+        self.connection.execute(
+            "UPDATE events SET title = ?, capacity = ? WHERE id = ?",
+            (title, capacity, event_id),
+        )
+        self.connection.commit()
+        return self.get_event(event_id)  # type: ignore
 
     def get_event(self, event_id: int) -> Event | None:
         row = self.connection.execute(

@@ -321,7 +321,7 @@ containing:
 
 | Requirement / AC | Change Task | Code | Test | Review/Security evidence | Human decision |
 |---|---|---|---|---|---|
-| FR-XX / AC-XX.X | CR-XXX task | file(s) from 04 | test(s) from 05 | 07-review / 08-security | 03 + 09 |
+| FR-XX/AC-XX.X | CR-XXX task | file(s) from 04 | test(s) from 05 | 07-review/08-security | 03+09 |
 
 Leave cells N/A if the evidence is genuinely absent. Never invent file names or
 test names.

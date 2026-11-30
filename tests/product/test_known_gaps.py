@@ -4,7 +4,6 @@ from campusflow.repository import SQLiteCampusFlowRepository
 from campusflow.service import CampusFlowService
 
 
-
 @pytest.mark.xfail(reason="Known baseline defect; CR-003 must fix duplicates", strict=True)
 def test_duplicate_registration_is_rejected():
     service = CampusFlowService(SQLiteCampusFlowRepository())
