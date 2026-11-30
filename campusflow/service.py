@@ -1,7 +1,11 @@
 from .domain import RegistrationStatus
-from .errors import EventNotFoundError, InvalidEventError, RegistrationNotFoundError
+from .errors import (
+    EventNotFoundError,
+    InvalidEventError,
+    RegistrationNotFoundError,
+    UnauthorizedError,
+)
 from .repository import SQLiteCampusFlowRepository
-
 
 
 class CampusFlowService:
@@ -16,6 +20,23 @@ class CampusFlowService:
         if not owner_id.strip():
             raise InvalidEventError("owner_id is required")
         return self.repository.create_event(title.strip(), capacity, owner_id.strip())
+
+    def update_event(
+        self, event_id: int, title: str, capacity: int, requester_id: str, is_admin: bool
+    ):
+        event = self.repository.get_event(event_id)
+        if event is None:
+            raise EventNotFoundError(f"event {event_id} not found")
+
+        if event.owner_id != requester_id and not is_admin:
+            raise UnauthorizedError("Not authorized to modify this event")
+
+        if not title.strip():
+            raise InvalidEventError("title is required")
+        if capacity <= 0:
+            raise InvalidEventError("capacity must be greater than zero")
+
+        return self.repository.update_event(event_id, title.strip(), capacity)
 
     def list_events(self):
         return self.repository.list_events()

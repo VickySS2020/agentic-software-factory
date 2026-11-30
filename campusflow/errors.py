@@ -2,7 +2,6 @@ class CampusFlowError(Exception):
     """Base product error."""
 
 
-
 class InvalidEventError(CampusFlowError):
     pass
 
@@ -16,4 +15,8 @@ class CapacityReachedError(CampusFlowError):
 
 
 class RegistrationNotFoundError(CampusFlowError):
+    pass
+
+
+class UnauthorizedError(CampusFlowError):
     pass
